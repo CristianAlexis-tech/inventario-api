@@ -53,10 +53,6 @@ class RecuentoTest extends BaseIntegracionTest {
 				{"productoId":%d,"cantidad":%s}""".formatted(productoId, cantidad);
 	}
 
-	private int filas(String tabla) {
-		return jdbc.queryForObject("SELECT COUNT(*) FROM " + tabla, Integer.class);
-	}
-
 	@Test
 	void crearRecuentoConLineas() throws Exception {
 		String respuesta = enviarRecuento("2026-11-30", "MENSUAL",

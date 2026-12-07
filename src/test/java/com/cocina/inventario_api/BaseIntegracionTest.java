@@ -1,6 +1,12 @@
 package com.cocina.inventario_api;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+
+import java.math.BigDecimal;
+
 import org.junit.jupiter.api.BeforeEach;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -39,5 +45,32 @@ public abstract class BaseIntegracionTest {
 		jdbc.update("DELETE FROM producto");
 		jdbc.update("DELETE FROM proveedor");
 		jdbc.update("DELETE FROM zona");
+	}
+
+	// Ayudas para preparar datos con SQL directo (los nombres deben ser únicos dentro de cada test).
+
+	protected long crearZona(String nombre) {
+		jdbc.update("INSERT INTO zona (nombre) VALUES (?)", nombre);
+		return jdbc.queryForObject("SELECT id FROM zona WHERE nombre = ?", Long.class, nombre);
+	}
+
+	protected long crearProveedor(String nombre) {
+		jdbc.update("INSERT INTO proveedor (nombre) VALUES (?)", nombre);
+		return jdbc.queryForObject("SELECT id FROM proveedor WHERE nombre = ?", Long.class, nombre);
+	}
+
+	protected long crearProducto(String nombre, long zonaId, long proveedorId, String stockMinimo) {
+		jdbc.update("INSERT INTO producto (nombre, unidad, zona_id, proveedor_id, stock_minimo) VALUES (?, 'KG', ?, ?, ?)",
+				nombre, zonaId, proveedorId, new BigDecimal(stockMinimo));
+		return jdbc.queryForObject("SELECT id FROM producto WHERE nombre = ?", Long.class, nombre);
+	}
+
+	/** POST con cuerpo JSON. */
+	protected ResultActions postJson(String url, String json) throws Exception {
+		return mvc.perform(post(url).contentType(MediaType.APPLICATION_JSON).content(json));
+	}
+
+	protected int filas(String tabla) {
+		return jdbc.queryForObject("SELECT COUNT(*) FROM " + tabla, Integer.class);
 	}
 }
