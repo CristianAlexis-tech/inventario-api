@@ -1,6 +1,9 @@
 package com.cocina.inventario_api.dao;
 
+import java.math.BigDecimal;
 import java.sql.Date;
+import java.time.LocalDate;
+import java.util.HashMap;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -12,6 +15,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
@@ -107,6 +111,33 @@ public class RecuentoDao {
 			resultado.add(montar(c, lineasPorRecuento.getOrDefault(c.id(), List.of())));
 		}
 		return resultado;
+	}
+
+	/** El último recuento MENSUAL con fecha anterior a hastaExcl (sin incluirla). */
+	public Optional<Recuento> ultimoMensualAntesDe(LocalDate hastaExcl) {
+		return jdbc.query(
+						"SELECT id FROM recuento WHERE tipo = 'MENSUAL' AND fecha < ? ORDER BY fecha DESC, id DESC LIMIT 1",
+						(rs, n) -> rs.getLong("id"), Date.valueOf(hastaExcl))
+				.stream()
+				.findFirst()
+				.flatMap(this::buscar);
+	}
+
+	/**
+	 * La última cantidad contada de cada producto hasta una fecha, en recuentos de cualquier tipo.
+	 * Se recorren las líneas de la más antigua a la más reciente y cada una pisa a la anterior,
+	 * así un recuento rápido que solo cuenta el pollo no pone a cero el resto de productos.
+	 */
+	public Map<Long, BigDecimal> ultimasCantidadesHasta(LocalDate fecha) {
+		Map<Long, BigDecimal> cantidades = new HashMap<>();
+		jdbc.query("""
+				SELECT lr.producto_id, lr.cantidad
+				FROM linea_recuento lr JOIN recuento r ON r.id = lr.recuento_id
+				WHERE r.fecha <= ?
+				ORDER BY r.fecha, r.id""",
+				(RowCallbackHandler) rs -> cantidades.put(rs.getLong("producto_id"), rs.getBigDecimal("cantidad")),
+				Date.valueOf(fecha));
+		return cantidades;
 	}
 
 	private static Cabecera leerCabecera(ResultSet rs) throws SQLException {

@@ -8,6 +8,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import com.cocina.inventario_api.service.ConflictoException;
 import com.cocina.inventario_api.service.DatosInvalidosException;
@@ -54,5 +55,12 @@ public class ManejadorErrores {
 	public ProblemDetail jsonIlegible(HttpMessageNotReadableException e) {
 		return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
 				"El cuerpo de la petición no es válido: revisa el formato del JSON y los valores (unidad: KG, LITRO o UNIDAD)");
+	}
+
+	/** Un parámetro de la URL no se puede convertir (por ejemplo ?mes=noviembre en vez de ?mes=2026-11). */
+	@ExceptionHandler(MethodArgumentTypeMismatchException.class)
+	public ProblemDetail parametroInvalido(MethodArgumentTypeMismatchException e) {
+		return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
+				"El parámetro '" + e.getName() + "' no tiene un valor válido: " + e.getValue());
 	}
 }
