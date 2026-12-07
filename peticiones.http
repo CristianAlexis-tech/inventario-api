@@ -1,0 +1,80 @@
+### Peticiones de ejemplo. Arranca la API con el perfil demo y ejecútalas desde IntelliJ.
+@api = http://localhost:8080/api
+
+### Zonas
+GET {{api}}/zonas
+
+###
+POST {{api}}/zonas
+Content-Type: application/json
+
+{"nombre": "Congelador"}
+
+###
+GET {{api}}/zonas/1
+
+###
+PUT {{api}}/zonas/1
+Content-Type: application/json
+
+{"nombre": "A mano (pase)"}
+
+### Borrar una zona con productos → 409
+DELETE {{api}}/zonas/3
+
+### Proveedores
+GET {{api}}/proveedores
+
+###
+POST {{api}}/proveedores
+Content-Type: application/json
+
+{"nombre": "Lácteos Marta", "contacto": "600 000 004"}
+
+### Productos
+GET {{api}}/productos
+
+###
+GET {{api}}/productos/9
+
+###
+POST {{api}}/productos
+Content-Type: application/json
+
+{"nombre": "Nata para cocinar", "unidad": "LITRO", "zonaId": 3, "proveedorId": 1, "stockMinimo": 4.5}
+
+### Unidad desconocida → 400
+POST {{api}}/productos
+Content-Type: application/json
+
+{"nombre": "Huevos", "unidad": "DOCENAS", "zonaId": 3, "proveedorId": 1, "stockMinimo": 2}
+
+### Recuentos
+GET {{api}}/recuentos
+
+###
+GET {{api}}/recuentos/2
+
+###
+POST {{api}}/recuentos
+Content-Type: application/json
+
+{"fecha": "2026-12-05", "tipo": "RAPIDO", "lineas": [{"productoId": 1, "cantidad": 4.5}, {"productoId": 10, "cantidad": 2.25}]}
+
+### Compras
+GET {{api}}/compras
+
+###
+GET {{api}}/compras/3
+
+###
+POST {{api}}/compras
+Content-Type: application/json
+
+{"fecha": "2026-12-05", "proveedorId": 2, "lineas": [{"productoId": 9, "cantidad": 10, "costeUnitario": 6.25}]}
+
+### Informe de consumo de noviembre
+GET {{api}}/informes/consumo?mes=2026-11
+
+### Pedido sugerido con un 30 % de margen sobre el mínimo
+GET {{api}}/pedido-sugerido?factor=1.3
