@@ -1,0 +1,17 @@
+# MySQL para desarrollo local. Credenciales solo de prueba, nunca para producción.
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: inventario-mysql
+    environment:
+      MYSQL_DATABASE: inventario
+      MYSQL_USER: inventario
+      MYSQL_PASSWORD: inventario
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3307:3306"   # 3307 en tu PC para no chocar con otros MySQL
+    volumes:
+      - inventario-datos:/var/lib/mysql
+
+volumes:
+  inventario-datos:
